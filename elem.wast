@@ -92,6 +92,27 @@
   (elem (i32.const 3) $g)
 )
 
+(assert_malformed
+  (module quote "(elem)")
+  "unexpected token"
+)
+(assert_malformed
+  (module quote "(elem $e)")
+  "unexpected token"
+)
+(assert_malformed
+  (module quote "(elem $e declare)")
+  "unexpected token"
+)
+(assert_malformed
+  (module quote "(table 1 funcref) (elem (table 0) (offset (i32.const 0)))")
+  "unexpected token"
+)
+(assert_malformed
+  (module quote "(elem $e func) (elem $e func)")
+  "duplicate elem segment"
+)
+
 
 ;; Basic use
 
@@ -982,6 +1003,25 @@
 
 (assert_invalid
   (module (table 1 funcref) (elem (i32.const 0) externref (ref.null extern)))
+  "type mismatch"
+)
+
+(assert_invalid
+  (module
+    (type $t (func))
+    (func $f (type $t))
+    (table 1 (ref null $t))
+    (elem (i32.const 0) func $f))
+  "type mismatch"
+)
+
+(assert_invalid
+  (module
+    (type $t1 (func))
+    (type $t2 (func (param i32)))
+    (func $f (type $t1))
+    (table 1 (ref null $t2))
+    (elem (i32.const 0) (ref $t1) (ref.func $f)))
   "type mismatch"
 )
 
